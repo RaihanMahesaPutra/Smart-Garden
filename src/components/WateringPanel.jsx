@@ -46,13 +46,16 @@ function WateringPanel({
   useEffect(() => {
     if (!isPumpRunning) return undefined
 
-    if (remainingSeconds <= 0) {
-      completeWateringSession(maxDurationSeconds)
-      return undefined
-    }
-
     const timerId = window.setTimeout(() => {
-      setRemainingSeconds((prev) => prev - 1)
+      if (remainingSeconds <= 1) {
+        setIsPumpRunning(false)
+        setRemainingSeconds(maxDurationSeconds)
+        setTodayCount((prev) => prev + 1)
+        setLastDuration(maxDurationSeconds)
+        setLastWateringAt('Baru saja (Simulasi DEMO)')
+      } else {
+        setRemainingSeconds((prev) => prev - 1)
+      }
     }, 1000)
 
     return () => window.clearTimeout(timerId)

@@ -3,6 +3,8 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  ReferenceArea,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -11,6 +13,7 @@ import {
 
 /**
  * Komponen grafik riwayat kelembapan tanah berbasis Recharts dengan panel frosted glass.
+ * Mendukung pilihan rentang waktu dan indikator batas minimum/target opsional.
  */
 function MoistureChart({
   data = [],
@@ -20,8 +23,16 @@ function MoistureChart({
   timeRanges = null,
   selectedRange = null,
   onRangeChange = null,
+  minThreshold = null,
+  targetRange = null,
+  headerAction = null,
 }) {
   const hasData = Array.isArray(data) && data.length > 0
+  const hasThresholds =
+    typeof minThreshold === 'number' ||
+    (targetRange &&
+      typeof targetRange.min === 'number' &&
+      typeof targetRange.max === 'number')
 
   return (
     <section className="flex flex-col rounded-2xl border border-[#2D6A4F]/12 bg-white/85 p-4 shadow-[0_6px_24px_rgba(27,67,50,0.06)] transition-shadow duration-300 sm:p-6 md:backdrop-blur-md md:hover:shadow-[0_10px_28px_rgba(27,67,50,0.09)]">
@@ -43,6 +54,8 @@ function MoistureChart({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {headerAction}
+
           {Array.isArray(timeRanges) && timeRanges.length > 0 && onRangeChange ? (
             <div
               className="inline-flex rounded-xl border border-[#2D6A4F]/15 bg-[#EEF5EF] p-1"
@@ -76,7 +89,24 @@ function MoistureChart({
         </div>
       </div>
 
-      <div className="relative mt-4 h-48 w-full rounded-xl bg-[#F9FCF9]/70 p-1.5 sm:mt-6 sm:h-72 sm:p-2">
+      {hasThresholds && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#52685B]">
+          {typeof minThreshold === 'number' && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-0.5 w-4 border-t-2 border-dashed border-orange-500" />
+              Batas Minimum ({minThreshold}%)
+            </span>
+          )}
+          {targetRange && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-4 rounded-xs border border-[#2D6A4F]/25 bg-[#2D6A4F]/15" />
+              Rentang Target ({targetRange.min}%–{targetRange.max}%)
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="relative mt-4 h-48 w-full rounded-xl bg-[#F9FCF9]/70 p-1.5 sm:mt-5 sm:h-72 sm:p-2">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
@@ -94,6 +124,30 @@ function MoistureChart({
               vertical={false}
               stroke="#DCE8DF"
             />
+            {targetRange && (
+              <ReferenceArea
+                y1={targetRange.min}
+                y2={targetRange.max}
+                fill="#2D6A4F"
+                fillOpacity={0.07}
+              />
+            )}
+            {typeof minThreshold === 'number' && (
+              <ReferenceLine
+                y={minThreshold}
+                stroke="#EA580C"
+                strokeDasharray="4 4"
+                strokeWidth={1.5}
+              />
+            )}
+            {targetRange && typeof targetRange.max === 'number' && (
+              <ReferenceLine
+                y={targetRange.max}
+                stroke="#2D6A4F"
+                strokeDasharray="4 4"
+                strokeWidth={1.25}
+              />
+            )}
             <XAxis
               dataKey="time"
               tick={{ fontSize: 11, fill: '#5A6F62' }}
@@ -110,7 +164,7 @@ function MoistureChart({
             />
             <Tooltip
               labelFormatter={(label) => `Waktu: ${label}`}
-              formatter={(value) => [`${value}%`, 'Kelembapan']}
+              formatter={(value) => [`${value}%`, 'Kelembapan Tanah']}
               contentStyle={{
                 borderRadius: '0.75rem',
                 borderColor: 'rgba(45, 106, 79, 0.2)',
