@@ -10,82 +10,142 @@ import {
 } from 'recharts'
 
 /**
- * Komponen grafik riwayat kelembapan tanah berbasis Recharts.
- * Menampilkan status kosong secara jujur apabila belum ada data sensor.
+ * Komponen grafik riwayat kelembapan tanah berbasis Recharts dengan panel frosted glass.
  */
-function MoistureChart({ data = [] }) {
+function MoistureChart({
+  data = [],
+  title = 'Grafik Kelembapan Tanah',
+  subtitle = 'Riwayat pembacaan sensor kelembapan tanah (%) berdasarkan waktu',
+  isDemo = false,
+  timeRanges = null,
+  selectedRange = null,
+  onRangeChange = null,
+}) {
   const hasData = Array.isArray(data) && data.length > 0
 
   return (
-    <section className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <section className="flex flex-col rounded-2xl border border-[#2D6A4F]/12 bg-white/85 p-4 shadow-[0_6px_24px_rgba(27,67,50,0.06)] transition-shadow duration-300 sm:p-6 md:backdrop-blur-md md:hover:shadow-[0_10px_28px_rgba(27,67,50,0.09)]">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Grafik Kelembapan Tanah
-          </h2>
-          <p className="text-xs text-slate-500">
-            Riwayat pembacaan sensor kelembapan tanah (%) berdasarkan waktu
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-semibold tracking-tight text-[#1B4332] sm:text-lg">
+              {title}
+            </h2>
+            {isDemo && (
+              <span className="rounded-md border border-amber-200 bg-amber-50/90 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-amber-800">
+                DEMO
+              </span>
+            )}
+          </div>
+          <p className="mt-0.5 text-xs leading-relaxed text-[#5A6F62] sm:mt-1 sm:text-[13px]">
+            {subtitle}
           </p>
         </div>
 
-        <span className="inline-flex w-fit items-center rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-600">
-          {hasData ? `${data.length} titik data` : 'Belum ada data'}
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {Array.isArray(timeRanges) && timeRanges.length > 0 && onRangeChange ? (
+            <div
+              className="inline-flex rounded-xl border border-[#2D6A4F]/15 bg-[#EEF5EF] p-1"
+              role="group"
+              aria-label="Pilihan rentang waktu grafik"
+            >
+              {timeRanges.map((range) => {
+                const isActive = range.id === selectedRange
+                return (
+                  <button
+                    key={range.id}
+                    type="button"
+                    onClick={() => onRangeChange(range.id)}
+                    aria-pressed={isActive}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition-all sm:px-3 sm:py-1.5 ${
+                      isActive
+                        ? 'bg-[#2D6A4F] text-white shadow-xs'
+                        : 'text-[#4F6357] hover:bg-white/80 hover:text-[#1B4332]'
+                    }`}
+                  >
+                    {range.label}
+                  </button>
+                )
+              })}
+            </div>
+          ) : (
+            <span className="inline-flex w-fit items-center rounded-full border border-[#2D6A4F]/15 bg-[#F2F7F3] px-3 py-1 text-xs font-medium text-[#4F6357]">
+              {hasData ? `${data.length} titik data` : 'Belum ada data'}
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="relative mt-5 h-64 w-full">
+      <div className="relative mt-4 h-48 w-full rounded-xl bg-[#F9FCF9]/70 p-1.5 sm:mt-6 sm:h-72 sm:p-2">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data}
-            margin={{ top: 10, right: 12, left: -16, bottom: 0 }}
+            margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
           >
             <defs>
               <linearGradient id="moistureFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#059669" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#059669" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="#2D6A4F" stopOpacity={0.32} />
+                <stop offset="60%" stopColor="#6B9080" stopOpacity={0.12} />
+                <stop offset="100%" stopColor="#84A98C" stopOpacity={0.01} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#DCE8DF"
+            />
             <XAxis
               dataKey="time"
-              tick={{ fontSize: 12, fill: '#64748b' }}
-              axisLine={{ stroke: '#cbd5e1' }}
+              tick={{ fontSize: 11, fill: '#5A6F62' }}
+              axisLine={{ stroke: '#CFE0D4' }}
               tickLine={false}
+              dy={5}
             />
             <YAxis
               domain={[0, 100]}
               unit="%"
-              tick={{ fontSize: 12, fill: '#64748b' }}
-              axisLine={{ stroke: '#cbd5e1' }}
+              tick={{ fontSize: 11, fill: '#5A6F62' }}
+              axisLine={false}
               tickLine={false}
             />
             <Tooltip
+              labelFormatter={(label) => `Waktu: ${label}`}
               formatter={(value) => [`${value}%`, 'Kelembapan']}
               contentStyle={{
-                borderRadius: '0.5rem',
-                borderColor: '#e2e8f0',
+                borderRadius: '0.75rem',
+                borderColor: 'rgba(45, 106, 79, 0.2)',
+                backgroundColor: 'rgba(255, 255, 255, 0.96)',
+                boxShadow: '0 8px 20px rgba(27, 67, 50, 0.10)',
                 fontSize: '0.75rem',
+                color: '#1B4332',
               }}
             />
             <Area
               type="monotone"
               dataKey="moisture"
-              stroke="#059669"
-              strokeWidth={2}
+              stroke="#2D6A4F"
+              strokeWidth={2.5}
               fill="url(#moistureFill)"
+              dot={{ r: 3, fill: '#2D6A4F', stroke: '#ffffff', strokeWidth: 1.5 }}
+              activeDot={{
+                r: 5.5,
+                fill: '#1B4332',
+                stroke: '#D8F3DC',
+                strokeWidth: 3,
+              }}
             />
           </AreaChart>
         </ResponsiveContainer>
 
         {!hasData && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-lg bg-white/80 px-4 text-center backdrop-blur-[1px]">
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+          <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-white/85 px-4 text-center backdrop-blur-[1px]">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E7F0EA] text-[#1B4332]">
               <BarChart3 className="h-5 w-5" />
             </div>
-            <p className="mt-3 text-sm font-semibold text-slate-800">
+            <p className="mt-3 text-sm font-semibold text-[#1B4332]">
               Belum ada data riwayat kelembapan
             </p>
-            <p className="mt-1 max-w-sm text-xs text-slate-500">
+            <p className="mt-1 max-w-sm text-xs text-[#5F7266]">
               Grafik akan menampilkan perubahan kelembapan tanah secara bertahap
               setelah database Supabase dan ESP32 terhubung.
             </p>

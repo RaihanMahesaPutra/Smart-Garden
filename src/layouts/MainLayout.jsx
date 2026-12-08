@@ -1,40 +1,49 @@
-import { useState } from 'react'
+import BottomNav from './BottomNav'
 import Navbar from './Navbar'
-import Sidebar from './Sidebar'
 
 /**
  * Kerangka layout utama Smart Plant Care.
- * Menggabungkan Sidebar, Navbar, dan area konten utama untuk setiap halaman.
+ * Dilengkapi lapisan cahaya lembut dan tekstur botani tipis pada layar desktop,
+ * sambil menjaga tampilan mobile tetap ringan dan responsif.
  */
 function MainLayout({ navItems, activePage, onSelectPage, children }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
-
-  const handleSelectPage = (pageId) => {
-    onSelectPage(pageId)
-    setIsSidebarOpen(false)
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <Sidebar
+    <div className="relative min-h-screen text-[#1C2E23]">
+      {/* Lapisan dekorasi cahaya dan tekstur botani halus (khusus desktop agar mobile tetap ringan) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+      >
+        <div className="hidden md:block absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#74A88B]/20 blur-3xl" />
+        <div className="hidden md:block absolute top-10 right-10 h-80 w-80 rounded-full bg-amber-100/45 blur-3xl" />
+        <div className="hidden md:block absolute -bottom-28 right-1/4 h-96 w-96 rounded-full bg-[#2D6A4F]/12 blur-3xl" />
+        <div
+          className="hidden md:block absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage:
+              'radial-gradient(#1B4332 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+          }}
+        />
+      </div>
+
+      <Navbar
         items={navItems}
         activePageId={activePage.id}
-        onSelectPage={handleSelectPage}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+        onSelectPage={onSelectPage}
       />
 
-      <div className="flex min-h-screen flex-col lg:pl-64">
-        <Navbar
-          title={activePage.label}
-          description={activePage.description}
-          onOpenSidebar={() => setIsSidebarOpen(true)}
-        />
+      <main className="pb-28 md:pb-10">
+        <div className="mx-auto max-w-7xl px-3.5 py-3.5 sm:px-6 sm:py-6 lg:px-8">
+          {children}
+        </div>
+      </main>
 
-        <main className="flex-1">
-          <div className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">{children}</div>
-        </main>
-      </div>
+      <BottomNav
+        items={navItems}
+        activePageId={activePage.id}
+        onSelectPage={onSelectPage}
+      />
     </div>
   )
 }
